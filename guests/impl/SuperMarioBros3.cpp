@@ -11,6 +11,14 @@ static const dr_value_t SMB3_VS_WINNER = { 0x073E, DR_VALUE_TYPE_U8 };
 /// u8 bool -- Set to 1 when the mini-game is finished
 static const dr_value_t SMB3_VS_GAME_OVER = { 0x007D, DR_VALUE_TYPE_U8 };
 
+/// u8 -- Music queue, set 1. The sound engine handles it before any set 2 song
+static const dr_value_t SMB3_MUSIC_QUEUE1 = { 0x04F4, DR_VALUE_TYPE_U8 };
+
+static const uint8_t SMB3_MUSIC_STOP = 0x80;
+
+/// u8 -- Song the level wants; handed to the sound engine only after a vsync wait
+static const dr_value_t SMB3_LEVEL_MUSIC_QUEUE = { 0x0461, DR_VALUE_TYPE_U8 };
+
 /// u8 [4] -- PPU Mario colors. Typically 00 16 36 12
 static const size_t SMB3_VS_MARIO_PPU_ADDR = 0x80003010;
 
@@ -60,7 +68,6 @@ SuperMarioBros3::SuperMarioBros3(QObject *parent)
 {
   m_retro->init(coreId(), rom());
   core()->setBilinearFilter(false);
-  core()->setIntegerScaling(true);
 }
 
 const dr_mp_minigame_t *SuperMarioBros3::minigames() const
@@ -72,6 +79,8 @@ static smb3_player_colors_t smb3_color(dr_character c)
 {
   switch (c)
   {
+  case DR_CHARACTER_MARIO: /* 00 16 36 12 */
+    return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_MEDIUM_RED, DrRetroNES::NES_COLOR_PALE_RED, DrRetroNES::NES_COLOR_MEDIUM_BLUE };
   case DR_CHARACTER_LUIGI: /* 00 1A 36 0C */
     return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_MEDIUM_GREEN, DrRetroNES::NES_COLOR_PALE_RED, DrRetroNES::NES_COLOR_DARK_CYAN };
   case DR_CHARACTER_WARIO: /* 00 28 37 04 */
@@ -108,15 +117,15 @@ static smb3_player_colors_t smb3_color(dr_character c)
     return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_WHITE, DrRetroNES::NES_COLOR_PALE_GRAY, DrRetroNES::NES_COLOR_DARK_BLUE };
   case DR_CHARACTER_HAMMER_BRO: /* 00 20 28 1A */
     return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_MEDIUM_GREEN, DrRetroNES::NES_COLOR_LIGHT_YELLOW, DrRetroNES::NES_COLOR_WHITE };
-  case DR_CHARACTER_MARIO: /* 00 16 36 12 */
-  default:
-    return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_MEDIUM_RED, DrRetroNES::NES_COLOR_PALE_RED, DrRetroNES::NES_COLOR_MEDIUM_BLUE };
   }
+
+  return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_MEDIUM_RED, DrRetroNES::NES_COLOR_PALE_RED, DrRetroNES::NES_COLOR_MEDIUM_BLUE };
 }
 
 void SuperMarioBros3::onLoad(const DrGameData &data)
 {
   m_minigameFrames = 0;
+  core()->setIntegerScaling(!isExplanation());
 
   m_retro->loadState(state());
 
@@ -145,6 +154,9 @@ void SuperMarioBros3::onLoad(const DrGameData &data)
     slot++;
   }
 
+  if (isExplanation())
+    m_retro->writeValue(SMB3_MUSIC_STOP, SMB3_MUSIC_QUEUE1);
+
   /* Mute for the first 30 frames to hide a beep */
   muteForFrames(30);
   start();
@@ -152,6 +164,9 @@ void SuperMarioBros3::onLoad(const DrGameData &data)
 
 void SuperMarioBros3::onFrame()
 {
+  if (isExplanation())
+    m_retro->writeValue(0, SMB3_LEVEL_MUSIC_QUEUE);
+
   if (!m_minigameActive)
     return;
 

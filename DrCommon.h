@@ -4,8 +4,8 @@
 #include <QFile>
 #include <QString>
 
-static const char *const DERAILLEUR_DATE_STRING = "November 15, 2026";
-static const char *const DERAILLEUR_RELEASE_STRING = "r15";
+static const char *const DERAILLEUR_DATE_STRING = "December 13, 2026";
+static const char *const DERAILLEUR_RELEASE_STRING = "r16";
 
 #define DR_CONTROL_PORT_P1 0
 #define DR_CONTROL_PORT_P2 1
@@ -13,9 +13,16 @@ static const char *const DERAILLEUR_RELEASE_STRING = "r15";
 #define DR_CONTROL_PORT_P4 3
 #define DR_CONTROL_PORT_SIZE 4
 
+#define DR_DEFAULT_WINDOW_WIDTH 1040
+#define DR_DEFAULT_WINDOW_HEIGHT 585
+
 /* Enums */
 
-/* A character, as decided by the board context */
+/**
+ * A character, as decided by the board context
+ * If you create a `switch` against this type, make sure not to include a
+ * `default`, so we can easily identify fixes to make if we add new characters.
+ */
 typedef enum
 {
   DR_CHARACTER_INVALID = 0,
@@ -65,9 +72,9 @@ typedef enum
   DR_CHARACTER_PAULINE,
   DR_CHARACTER_NINJI,
 */
-
   DR_CHARACTER_SIZE
 } dr_character;
+// add a static assert here to make sure DR_CHARACTER_LAST is equal to size-1
 
 static inline const char *dr_character_name(dr_character c)
 {
@@ -321,9 +328,10 @@ typedef enum
   DR_GUEST_MARYKATEANDASHLEYSWEET16LICENSEDTODRIVE,
   DR_GUEST_SONICSECRETRINGS,
   DR_GUEST_DONKEYKONG64,
-  DR_GUEST_FAMILYPARTY,
+  DR_GUEST_FAMILYPARTY30GREATGAMES,
   DR_GUEST_DRROBOTNIKSMEANBEANMACHINE,
   DR_GUEST_DRMARIO64,
+  DR_GUEST_MARIOSUPERSTARBASEBALL,
 
   DR_GUEST_SIZE
 } dr_guest;
@@ -941,34 +949,32 @@ typedef struct
   dr_minigame_flags_t flags;
 } dr_mp_minigame_t;
 
-/**
- * A player, as defined by the board context and passed to the guest games
- */
+/* A player, as defined by the board context and passed to the guest games */
 typedef struct
 {
   /// The character this player is represented by in the board context
-  /// @see dr_character
+  /// @see `dr_character`
   dr_character character;
 
   /// The emulated controller port this player is using (0 = P1)
   unsigned control_port;
 
   /// Whether the player is a human or controlled by the CPU
-  /// @see dr_control_type
+  /// @see `dr_control_type`
   dr_control_type control_type;
 
   /// The selected difficulty of the player, if CPU-controlled
-  /// @see dr_difficulty
+  /// @see `dr_difficulty`
   dr_difficulty difficulty;
 
   /// The "team color" received from the board context, if available
   /// ie. whether this team is grouped because its players landed on blue or
   /// red spaces
-  /// @see dr_team_color
+  /// @see `dr_team_color`
   dr_team_color team_color;
 
   /// The type of team this player is on for the mini-game
-  /// @see dr_team_type
+  /// @see `dr_team_type`
   dr_team_type team_type;
 
   /// The raw "team ID" received from the board context. This could mean
@@ -984,11 +990,13 @@ typedef struct
   /// The placement of the player in the overall board context, including
   /// ties. Used for mini-games where behavior changes based on how well the
   /// player is doing.
+  /// @see `dr_placement`
   dr_placement placement_canonical;
 
   /// The placement of the player in the overall board context, with ties
   /// resolved randomly. Used for mini-games where players take turns based on
   /// their placement.
+  /// @see `dr_placement`
   dr_placement placement_unique;
 } dr_player_t;
 

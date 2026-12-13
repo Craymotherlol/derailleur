@@ -95,7 +95,7 @@ SOURCES += \
     guests/impl/DonkeyKong64.cpp \
     guests/impl/DrRobotniksMeanBeanMachine.cpp \
     guests/impl/DrMario64.cpp \
-    guests/impl/FamilyParty.cpp \
+    guests/impl/FamilyParty30GreatGames.cpp \
     guests/impl/Kirby64.cpp \
     guests/impl/KirbyAirRide.cpp \
     guests/impl/MarioGolf.cpp \
@@ -115,6 +115,7 @@ SOURCES += \
     guests/impl/MarioParty8.cpp \
     guests/impl/MarioParty9.cpp \
     guests/impl/MarioPartyGcn.cpp \
+    guests/impl/MarioSuperstarBaseball.cpp \
     guests/impl/MarioTennis.cpp \
     guests/impl/MaryKateAndAshleySweet16LicensedToDrive.cpp \
     guests/impl/PokemonStadium.cpp \
@@ -189,7 +190,7 @@ HEADERS += \
     guests/impl/DonkeyKong64.h \
     guests/impl/DrRobotniksMeanBeanMachine.h \
     guests/impl/DrMario64.h \
-    guests/impl/FamilyParty.h \
+    guests/impl/FamilyParty30GreatGames.h \
     guests/impl/Kirby64.h \
     guests/impl/KirbyAirRide.h \
     guests/impl/MarioGolf.h \
@@ -209,6 +210,7 @@ HEADERS += \
     guests/impl/MarioParty8.h \
     guests/impl/MarioParty9.h \
     guests/impl/MarioPartyGcn.h \
+    guests/impl/MarioSuperstarBaseball.h \
     guests/impl/MarioTennis.h \
     guests/impl/MaryKateAndAshleySweet16LicensedToDrive.h \
     guests/impl/PokemonStadium.h \
