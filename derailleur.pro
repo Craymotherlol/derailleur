@@ -5,28 +5,28 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
 
-# Capture the git commit at qmake time so netplay peers can verify they are
-# running the same build. Re-run qmake to refresh it. Passed as a bare token and
-# stringized in code to avoid cross-platform quote-escaping issues.
+# MSVC build speedups
+win32-msvc*: QMAKE_CFLAGS += -MP
+win32-msvc*: QMAKE_CXXFLAGS += -MP
+win32-msvc*: CONFIG += precompile_header
+win32-msvc*: PRECOMPILED_HEADER = derailleur_pch.h
+
+# Get git version as string
 GIT_HASH = $$system(git -C $$PWD rev-parse --short HEAD)
 isEmpty(GIT_HASH): GIT_HASH = unknown
 DEFINES += DR_GIT_HASH=$$GIT_HASH
-
 GIT_HASH_FULL = $$system(git -C $$PWD rev-parse HEAD)
 isEmpty(GIT_HASH_FULL): GIT_HASH_FULL = unknown
 DEFINES += DR_GIT_HASH_FULL=$$GIT_HASH_FULL
 
+# QRetro
 DEFINES += QRETRO_INTERNAL
-
 CONFIG += QRETRO_CONFIG_NO_GAMEPAD
 CONFIG += QRETRO_CONFIG_NO_LOCATION
 CONFIG += QRETRO_CONFIG_NO_MIDI
 CONFIG += QRETRO_CONFIG_NO_SENSORS
 CONFIG += QRETRO_CONFIG_NO_SYSTEMINFO
-
 include(QRetro/QRetro.pri)
-
-INCLUDEPATH += $$PWD
 
 # Mario Party 64 unpacker/repacker
 INCLUDEPATH += $$PWD/partystuffer/include
@@ -39,8 +39,6 @@ SOURCES += \
     partystuffer/src/runtime.c \
     partystuffer/src/util.c
 HEADERS += \
-    DrRetroMD.h \
-    guests/DrGuestMD.h \
     partystuffer/include/partystuffer.h
 
 # Classics Live memory search + inspector, without the CL web service
@@ -50,51 +48,52 @@ include(classicslive-integration/classicslive-integration.pri)
 SOURCES += \
     DrChallenge.cpp \
     DrDebug.cpp \
-    DrPaths.cpp \
-    DrRandom.cpp \
-    DrSettings.cpp \
-    DrSettingsPage.cpp \
+    DrDebugCore.cpp \
     DrDownloader.cpp \
     DrGuest.cpp \
+    DrGuestList.cpp \
     DrHost.cpp \
+    DrHostPicker.cpp \
     DrInputStore.cpp \
+    DrLogger.cpp \
     DrMinigameFilter.cpp \
     DrNetplay.cpp \
     DrNetplayWidget.cpp \
     DrOverlay.cpp \
-    DrToolWindow.cpp \
-    DrGuestList.cpp \
-    DrHostPicker.cpp \
+    DrPaths.cpp \
+    DrRandom.cpp \
+    DrSettings.cpp \
+    DrSettingsPage.cpp \
     DrStartup.cpp \
-    DrLogger.cpp \
-    DrDebugCore.cpp \
-    DrRetro.cpp \
-    DrRetroDolphin.cpp \
+    DrToolWindow.cpp \
     QRetroInputBackendShared.cpp \
-    hosts/DrHosts.cpp \
+    retro/DrRetro.cpp \
+    retro/DrRetroDolphin.cpp \
+    hosts/DrHostDolphin.cpp \
     hosts/DrHostRetro.cpp \
-    hosts/impl/MarioPartyN64Host.cpp \
+    hosts/DrHosts.cpp \
     hosts/impl/MarioParty1Host.cpp \
     hosts/impl/MarioParty2Host.cpp \
     hosts/impl/MarioParty3Host.cpp \
-    hosts/impl/MarioPartyGcnHost.cpp \
     hosts/impl/MarioParty4Host.cpp \
     hosts/impl/MarioParty5Host.cpp \
     hosts/impl/MarioParty6Host.cpp \
     hosts/impl/MarioParty7Host.cpp \
     hosts/impl/MarioParty8Host.cpp \
     hosts/impl/MarioPartyDSHost.cpp \
+    hosts/impl/MarioPartyGcnHost.cpp \
+    hosts/impl/MarioPartyN64Host.cpp \
     hosts/impl/SonicShuffleHand.cpp \
     hosts/impl/SonicShuffleHost.cpp \
-    guests/DrGuests.cpp \
-    guests/DrGuestRetro.cpp \
     guests/DrGuestDolphin.cpp \
     guests/DrGuestGcn.cpp \
+    guests/DrGuestRetro.cpp \
     guests/DrGuestWii.cpp \
+    guests/DrGuests.cpp \
     guests/impl/BanjoTooie.cpp \
     guests/impl/DonkeyKong64.cpp \
-    guests/impl/DrRobotniksMeanBeanMachine.cpp \
     guests/impl/DrMario64.cpp \
+    guests/impl/DrRobotniksMeanBeanMachine.cpp \
     guests/impl/FamilyParty30GreatGames.cpp \
     guests/impl/Kirby64.cpp \
     guests/impl/KirbyAirRide.cpp \
@@ -105,16 +104,16 @@ SOURCES += \
     guests/impl/MarioParty1.cpp \
     guests/impl/MarioParty2.cpp \
     guests/impl/MarioParty3.cpp \
-    guests/impl/MarioPartyAdvance.cpp \
-    guests/impl/MarioPartyE.cpp \
     guests/impl/MarioParty4.cpp \
-    guests/impl/MarioPartyN64.cpp \
     guests/impl/MarioParty5.cpp \
     guests/impl/MarioParty6.cpp \
     guests/impl/MarioParty7.cpp \
     guests/impl/MarioParty8.cpp \
     guests/impl/MarioParty9.cpp \
+    guests/impl/MarioPartyAdvance.cpp \
+    guests/impl/MarioPartyE.cpp \
     guests/impl/MarioPartyGcn.cpp \
+    guests/impl/MarioPartyN64.cpp \
     guests/impl/MarioSuperstarBaseball.cpp \
     guests/impl/MarioTennis.cpp \
     guests/impl/MaryKateAndAshleySweet16LicensedToDrive.cpp \
@@ -134,62 +133,65 @@ HEADERS += \
     DrChallenge.h \
     DrCommon.h \
     DrDebug.h \
+    DrDebugCore.h \
+    DrDownloader.h \
+    DrGuest.h \
+    DrGuestList.h \
+    DrHost.h \
+    DrHostPicker.h \
+    DrInputStore.h \
+    DrLogger.h \
+    DrMinigameFilter.h \
+    DrNetplay.h \
+    DrNetplayWidget.h \
+    DrOverlay.h \
     DrPaths.h \
     DrRandom.h \
     DrSettings.h \
     DrSettingsPage.h \
-    DrDownloader.h \
-    DrGuest.h \
-    DrGuestList.h \
-    DrHostPicker.h \
     DrStartup.h \
-    DrHost.h \
-    DrInputStore.h \
-    DrMinigameFilter.h \
-    DrNetplay.h \
-    DrNetplayWidget.h \
-    DrLogger.h \
-    DrDebugCore.h \
-    DrOverlay.h \
     DrToolWindow.h \
-    DrRetro.h \
-    DrRetroDS.h \
-    DrRetroDolphin.h \
-    DrRetroGcn.h \
-    DrRetroN64.h \
-    DrRetroMD.h \
-    DrRetroNES.h \
-    DrRetroWii.h \
     QRetroInputBackendShared.h \
-    hosts/DrHosts.h \
+    retro/DrRetro.h \
+    retro/DrRetroDS.h \
+    retro/DrRetroDolphin.h \
+    retro/DrRetroGcn.h \
+    retro/DrRetroMD.h \
+    retro/DrRetroN64.h \
+    retro/DrRetroNES.h \
+    retro/DrRetroWii.h \
     hosts/DrHostDS.h \
+    hosts/DrHostDolphin.h \
+    hosts/DrHostGcn.h \
     hosts/DrHostN64.h \
     hosts/DrHostRetro.h \
-    hosts/impl/MarioPartyN64Host.h \
+    hosts/DrHostWii.h \
+    hosts/DrHosts.h \
     hosts/impl/MarioParty1Host.h \
     hosts/impl/MarioParty2Host.h \
     hosts/impl/MarioParty3Host.h \
-    hosts/impl/MarioPartyGcnHost.h \
     hosts/impl/MarioParty4Host.h \
     hosts/impl/MarioParty5Host.h \
     hosts/impl/MarioParty6Host.h \
     hosts/impl/MarioParty7Host.h \
     hosts/impl/MarioParty8Host.h \
     hosts/impl/MarioPartyDSHost.h \
+    hosts/impl/MarioPartyGcnHost.h \
+    hosts/impl/MarioPartyN64Host.h \
     hosts/impl/SonicShuffleHand.h \
     hosts/impl/SonicShuffleHost.h \
-    guests/DrGuests.h \
+    guests/DrGuestDolphin.h \
+    guests/DrGuestGcn.h \
+    guests/DrGuestMD.h \
     guests/DrGuestN64.h \
     guests/DrGuestNES.h \
     guests/DrGuestRetro.h \
-    guests/DrGuestDolphin.h \
-    guests/DrGuestGcn.h \
     guests/DrGuestWii.h \
-    guests/DrGuestMD.h \
+    guests/DrGuests.h \
     guests/impl/BanjoTooie.h \
     guests/impl/DonkeyKong64.h \
-    guests/impl/DrRobotniksMeanBeanMachine.h \
     guests/impl/DrMario64.h \
+    guests/impl/DrRobotniksMeanBeanMachine.h \
     guests/impl/FamilyParty30GreatGames.h \
     guests/impl/Kirby64.h \
     guests/impl/KirbyAirRide.h \
@@ -200,16 +202,16 @@ HEADERS += \
     guests/impl/MarioParty1.h \
     guests/impl/MarioParty2.h \
     guests/impl/MarioParty3.h \
-    guests/impl/MarioPartyAdvance.h \
-    guests/impl/MarioPartyE.h \
     guests/impl/MarioParty4.h \
-    guests/impl/MarioPartyN64.h \
     guests/impl/MarioParty5.h \
     guests/impl/MarioParty6.h \
     guests/impl/MarioParty7.h \
     guests/impl/MarioParty8.h \
     guests/impl/MarioParty9.h \
+    guests/impl/MarioPartyAdvance.h \
+    guests/impl/MarioPartyE.h \
     guests/impl/MarioPartyGcn.h \
+    guests/impl/MarioPartyN64.h \
     guests/impl/MarioSuperstarBaseball.h \
     guests/impl/MarioTennis.h \
     guests/impl/MaryKateAndAshleySweet16LicensedToDrive.h \

@@ -1,7 +1,7 @@
 #include "DrSettingsPage.h"
 
 #include "DrCommon.h"
-#include "DrRetro.h"
+#include "retro/DrRetro.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -177,5 +177,7 @@ DrSettingsPage::DrSettingsPage(QWidget *parent)
     if (id == DR_SETTING_WIDESCREEN_HACK || id == DR_SETTING_RES_SCALE_N64 ||
         id == DR_SETTING_RES_SCALE_GCN || id == DR_SETTING_RES_SCALE_DS)
       dr_reapply_global_core_options();
+    if (id == DR_SETTING_WIDESCREEN_HACK)
+      dr_rebuild_dolphin_render_targets();
   });
 }

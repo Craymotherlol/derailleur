@@ -8,6 +8,7 @@
 #include <QWidget>
 
 #include <cstring>
+#include <memory>
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -70,6 +71,41 @@ void dr_reapply_global_core_options(void)
       dr_apply_global_core_options(entry.core, entry.which);
 }
 
+/* Frames Dolphin runs at the stand-in resolution before it is put back */
+#define DR_DOLPHIN_REBUILD_FRAMES 2
+
+void dr_rebuild_dolphin_render_targets(void)
+{
+  const QList<dr_global_options_core_t> cores = global_options_cores;
+
+  for (const dr_global_options_core_t &entry : cores)
+  {
+    QRetro *core = entry.core;
+    const unsigned scale = DrSettings::instance().resScaleGcn();
+    const unsigned stand_in = scale > 1 ? scale - 1 : scale + 1;
+    auto frames_left = std::make_shared<unsigned>(DR_DOLPHIN_REBUILD_FRAMES);
+    auto connection = std::make_shared<QMetaObject::Connection>();
+
+    if (!core || entry.which != DR_CORE_DOLPHIN || !core->options())
+      continue;
+
+    /* Bump the resolution after a widescreen hack change so it applies */
+    core->options()->setOptionValue(
+      "dolphin_efb_scale", QByteArray::number(stand_in).constData());
+    *connection = QObject::connect(core, &QRetro::frameEnd, core,
+      [core, frames_left, connection]() {
+        const QByteArray restored =
+          QByteArray::number(DrSettings::instance().resScaleGcn());
+
+        if (--*frames_left > 0)
+          return;
+        QObject::disconnect(*connection);
+        core->options()->setOptionValue("dolphin_efb_scale", restored.constData());
+      },
+      Qt::DirectConnection);
+  }
+}
+
 void dr_apply_global_core_options(QRetro *core, dr_core which)
 {
   const bool widescreen = DrSettings::instance().widescreenHack();
@@ -105,13 +141,17 @@ void dr_apply_global_core_options(QRetro *core, dr_core which)
 
     core->options()->setOptionValue("mupen64plus-EnableNativeResFactor", scale.constData());
     core->options()->setOptionValue("mupen64plus-43screensize", size.constData());
+
     break;
   }
   case DR_CORE_DOLPHIN:
   {
     const QByteArray scale = QByteArray::number(DrSettings::instance().resScaleGcn());
 
+    /** @todo Enforce OpenGL because Dolphin Vulkan is bugged */
+    core->setPreferredRenderer(RETRO_HW_CONTEXT_OPENGL);
     core->options()->setOptionValue("dolphin_efb_scale", scale.constData());
+
     break;
   }
   case DR_CORE_MELONDSDS:
