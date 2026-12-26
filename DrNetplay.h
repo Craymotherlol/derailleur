@@ -72,7 +72,10 @@ typedef enum
   DR_NETPLAY_PACKET_OWNED_GUESTS,
 
   /* server -> clients: var: [u8 dr_setting_id][u32 value]... host-inherited settings */
-  DR_NETPLAY_PACKET_SETTINGS
+  DR_NETPLAY_PACKET_SETTINGS,
+
+  /* any peer: chat messages */
+  DR_NETPLAY_PACKET_CHAT_MESSAGE
 } dr_netplay_packet_type;
 
 /* Maximum peers in a session (also the per-frame input array width). */
@@ -228,6 +231,9 @@ public:
   void attachCore(QRetro *core, const QString &name = QString(),
     std::function<dr_sync_validator_t()> syncProbe = {});
 
+  /// Sends a string from the peer to all other peers into the Chat window.
+  QString onSentChatMessage(const QString &message);
+
 protected:
   /// Forwards app-wide keyboard events into m_LocalInput regardless of focus.
   bool eventFilter(QObject *watched, QEvent *event) override;
@@ -261,6 +267,8 @@ signals:
   void hostSettingsReceived(void);
   /// Diagnostic log; level matches DrLogger::message (DR_LOG_*).
   void logMessage(unsigned level, const QString &msg);
+  /// Emitted when a peer sends a string from the chat input line.
+  void getChatMessage(const QByteArray &message);
 
 private slots:
   void onNewConnection();

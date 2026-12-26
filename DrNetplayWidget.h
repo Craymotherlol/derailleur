@@ -39,6 +39,10 @@ private:
   QPushButton *m_resyncButton = nullptr;
   QComboBox *m_golf = nullptr;
   QLabel *m_status = nullptr;
+
+  QTextBrowser *m_chatList = nullptr;
+  QLineEdit *m_chatInput = nullptr;
+  QPushButton *m_chatSend = nullptr;
 };
 
 #endif

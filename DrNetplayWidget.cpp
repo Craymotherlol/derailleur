@@ -81,6 +81,22 @@ DrNetplayWidget::DrNetplayWidget(DrNetplay *netplay, QWidget *parent)
   m_golf->setEnabled(false);
   tuningForm->addRow(tr("Golf mode:"), m_golf);
 
+  QGroupBox *playersBox = new QGroupBox(tr("Players"), this);
+
+  QGroupBox *chatBox = new QGroupBox(tr("Chat"), this);
+  QVBoxLayout *chatLayout = new QVBoxLayout(chatBox);
+
+  m_chatList = new QTextBrowser();
+  chatLayout->addWidget(m_chatList);
+
+  QHBoxLayout *inputChatForm = new QHBoxLayout;
+  m_chatInput = new QLineEdit();
+  m_chatSend = new QPushButton(tr("Send"));
+  inputChatForm->addWidget(m_chatInput);
+  inputChatForm->addWidget(m_chatSend);
+
+  chatLayout->addLayout(inputChatForm);
+
   m_status = new QLabel(tr("Not connected"), this);
 
   QHBoxLayout *connectRow = new QHBoxLayout;
@@ -88,15 +104,22 @@ DrNetplayWidget::DrNetplayWidget(DrNetplay *netplay, QWidget *parent)
   connectRow->addWidget(hostBox, 1);
   connectRow->addWidget(joinBox, 1);
 
+  QHBoxLayout *ircRow = new QHBoxLayout;
+  ircRow->setContentsMargins(0, 0, 0, 0);
+  ircRow->addWidget(playersBox, 1);
+  ircRow->addWidget(chatBox, 5);
+
   QVBoxLayout *layout = new QVBoxLayout(this);
   layout->setSpacing(6);
   layout->addLayout(connectRow);
   layout->addWidget(tuningBox);
+  layout->addLayout(ircRow);
   layout->addWidget(m_status);
   layout->addStretch();
 
   if (m_netplay)
   {
+
     connect(m_buffer, QOverload<int>::of(&QSpinBox::valueChanged), this,
       [this](int frames) { m_netplay->changeInputDelay(frames); });
 
@@ -155,6 +178,15 @@ DrNetplayWidget::DrNetplayWidget(DrNetplay *netplay, QWidget *parent)
       lockControls(false);
       m_resyncButton->setEnabled(false);
       m_golf->setEnabled(false);
+    });
+
+    connect(m_chatSend, &QPushButton::clicked, this, [this]() {
+      m_chatList->append(m_netplay->onSentChatMessage(m_chatInput->text().toUtf8()));
+      m_chatInput->clear();
+    });
+
+    connect(m_netplay, &DrNetplay::getChatMessage, this, [this](const QByteArray &message) {
+      m_chatList->append(QString(message));
     });
   }
 }

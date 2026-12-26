@@ -534,6 +534,16 @@ void DrNetplay::joinSession(const QString &address, quint16 port)
   sock->connectToHost(address, port);
 }
 
+QString DrNetplay::onSentChatMessage(const QString &message)
+{
+  QString payload = QString("[%1]: %2").arg(m_PeerIndex).arg(message);
+
+  broadcastVar(DR_NETPLAY_PACKET_CHAT_MESSAGE, payload.toUtf8());
+
+  /* return to put the message on the peer who sent it as well into the chat history */
+  return payload;
+}
+
 void DrNetplay::resetFrameCounter()
 {
   m_LocalFrame = 0;
@@ -906,7 +916,7 @@ void DrNetplay::onSocketReadyRead()
     if (type == DR_NETPLAY_PACKET_RESYNC_STATE || type == DR_NETPLAY_PACKET_MINIGAME_FILTER ||
         type == DR_NETPLAY_PACKET_SAVE || type == DR_NETPLAY_PACKET_LAUNCH ||
         type == DR_NETPLAY_PACKET_START || type == DR_NETPLAY_PACKET_OWNED_GUESTS ||
-        type == DR_NETPLAY_PACKET_SETTINGS)
+        type == DR_NETPLAY_PACKET_SETTINGS || type == DR_NETPLAY_PACKET_CHAT_MESSAGE)
     {
       if (buf.size() < 1 + 4)
         break;
@@ -1185,6 +1195,9 @@ void DrNetplay::handleMessage(QTcpSocket *sock, quint8 type, const QByteArray &p
     }
     break;
 
+  case DR_NETPLAY_PACKET_CHAT_MESSAGE:
+    emit getChatMessage(payload);
+    break;
   default:
     break;
   }
