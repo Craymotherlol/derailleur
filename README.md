@@ -4,7 +4,7 @@ A Mario Party randomizer *(working title)*.
 
 > ### Visit [**our website**](https://www.doggylongface.com/derailleur/) for the download and lists of currently supported games, or the [**Discord**](https://discord.gg/UdYNx447R5) for setup help or to find net players.
 
-**derailleur** allows a Mario Party board context to be played over the Internet while injecting custom mini-games from other games. Theoretically, it can support any game across series or platform, currently targeting Nintendo 64, GameCube, and GBA.
+**derailleur** allows a Mario Party board context to be played over the Internet while injecting custom mini-games from other games. Theoretically, it can support any emulated game across series or platform.
 
 This program was created as a novel use of my [QRetro](https://github.com/classicslive/QRetro) emulation library, a libretro frontend (think RetroArch) that can load and manage multiple cores simulataneously. Like a derailleur on a bicycle, this functionality allows a master program to "shift gears" between different games at a point in the emulation cycle where it is safe to do so.
 
@@ -14,13 +14,13 @@ This program was created as a novel use of my [QRetro](https://github.com/classi
 
 derailleur is built using open-source software and technology:
 
-| Component | License |
-| --- | --- |
-| [classicslive-integration](https://github.com/classicslive/classicslive-integration) | MIT |
-| [libretro-common](https://github.com/libretro/libretro-common) | MIT |
-| [QRetro](https://github.com/classicslive/QRetro) | MIT |
-| [Qt 6](https://www.qt.io/) | LGPL-3.0 |
-| [SDL3](https://github.com/libsdl-org/SDL) | zlib |
+| Component | License | Purpose |
+| --- | --- | --- |
+| [classicslive-integration](https://github.com/classicslive/classicslive-integration) | MIT | Memory inspection tool |
+| [libretro-common](https://github.com/libretro/libretro-common) | MIT | libretro API reference |
+| [QRetro](https://github.com/classicslive/QRetro) | MIT | libretro API frontend |
+| [Qt 6](https://www.qt.io/) | LGPL-3.0 | Audio/video/composition handling |
+| [SDL3](https://github.com/libsdl-org/SDL) | zlib | Controller input backend |
 
 The following emulator binaries are distributed with the program with no edits to source code (or edits committed upstream):
 
@@ -29,6 +29,7 @@ The following emulator binaries are distributed with the program with no edits t
 | [Dolphin Emulator](https://github.com/libretro/dolphin) | GPL-2.0-or-later |
 | [Flycast](https://github.com/flyinghead/flycast) | GPL-2.0 |
 | [FCEUmm](https://github.com/libretro/libretro-fceumm) | GPL-2.0 |
+| [Genesis Plus GX](https://github.com/ekeeke/Genesis-Plus-GX) | [Various](https://raw.githubusercontent.com/ekeeke/Genesis-Plus-GX/refs/heads/master/LICENSE.txt)
 | [mGBA](https://github.com/libretro/mgba) | MPL-2.0 |
 | [mupen64plus-libretro-nx](https://github.com/libretro/mupen64plus-libretro-nx) | GPL-2.0 |
 

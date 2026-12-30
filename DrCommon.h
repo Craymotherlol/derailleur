@@ -331,6 +331,10 @@ typedef enum
   DR_GUEST_DRROBOTNIKSMEANBEANMACHINE,
   DR_GUEST_DRMARIO64,
   DR_GUEST_MARIOSUPERSTARBASEBALL,
+  DR_GUEST_CONKERSBADFURDAY,
+  DR_GUEST_IMAGINEPARTYBABYZ,
+  DR_GUEST_YOUDONTKNOWJACK2011,
+  DR_GUEST_MONKEYMISCHIEFPARTYTIME,
 
   DR_GUEST_SIZE
 } dr_guest;
@@ -837,6 +841,8 @@ typedef union
 
     /// mupen64plus-EnableN64DepthCompare=Compatible
     unsigned needs_depth_compare : 1;
+
+    unsigned no_widescreen : 1;
   } mupen64plus;
 } dr_emulation_quirk_t;
 
@@ -852,6 +858,7 @@ static_assert(DR_WII_CONTROL_SIZE < 8,
 
 #define DR_QUIRK_BITS_NATIVE_BOUNDARIES 0x1u // mupen64plus.needs_native_boundaries
 #define DR_QUIRK_BITS_DEPTH_COMPARE 0x2u // mupen64plus.needs_depth_compare
+#define DR_QUIRK_BITS_NO_WIDESCREEN 0x4u // mupen64plus.no_widescreen
 
 #define DR_NO_QUIRKS { 0u }
 #define DR_QUIRK_EFB_TO_TEXTURE { DR_QUIRK_BITS_EFB_TO_TEXTURE }
@@ -859,6 +866,7 @@ static_assert(DR_WII_CONTROL_SIZE < 8,
 #define DR_QUIRK_NATIVE_RESOLUTION { DR_QUIRK_BITS_NATIVE_RESOLUTION }
 #define DR_QUIRK_NATIVE_BOUNDARIES { DR_QUIRK_BITS_NATIVE_BOUNDARIES }
 #define DR_QUIRK_DEPTH_COMPARE { DR_QUIRK_BITS_DEPTH_COMPARE }
+#define DR_QUIRK_NO_WIDESCREEN { DR_QUIRK_BITS_NO_WIDESCREEN }
 #define DR_WII_CONTROL(primary) { DR_WII_CONTROL_BITS(primary) }
 #define DR_WII_CONTROL_SPLIT(primary, team) { DR_WII_CONTROL_SPLIT_BITS(primary, team) }
 
@@ -931,11 +939,23 @@ typedef enum
   DR_PLACEMENT_SIZE
 } dr_placement;
 
-typedef struct
+typedef struct dr_minigame_result_t
 {
-  signed coins;
-  signed bonus_coins;
-  /// @todo use dr_placement here
+  /// A raw number of coins to give the player
+  signed coins = 0;
+
+  /// A raw number of "bonus" coins to give the player, think the pink bubble in MP2
+  signed bonus_coins = 0;
+
+  /// The placement of the character in Battle Mini-Games, ie. `DR_PLACEMENT_1ST`
+  /// @see `dr_placement`
+  dr_placement placement = DR_PLACEMENT_INVALID;
+
+  /// A generic score value, for tracking high scores
+  int64_t score = 0;
+
+  /// A generic time value, for tracking highest/lowest times
+  double time = 0.0;
 } dr_minigame_result_t;
 
 typedef struct
@@ -1090,10 +1110,21 @@ typedef struct
   uint32_t timer;
 } dr_sync_validator_t;
 
-typedef struct
+/// The most pointers a `dr_value_t` can follow
+#define DR_VALUE_MAX_DEPTH 4
+
+/// A typed location in emulated memory
+typedef struct dr_value_t
 {
   size_t address;
+
   dr_value_type type;
+  
+  /// Number of times to follow a pointer, or 0 if a static address
+  unsigned depth = 0;
+  
+  /// Offsets to use after each step of `depth`
+  int32_t offsets[DR_VALUE_MAX_DEPTH] = { 0, 0, 0, 0 };
 } dr_value_t;
 
 /// The dynamic library extension for the current platform (".dll" or ".so").
