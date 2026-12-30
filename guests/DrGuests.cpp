@@ -32,6 +32,7 @@
 #include "impl/WiiParty.h"
 #include "impl/DonkeyKong64.h"
 #include "impl/DrRobotniksMeanBeanMachine.h"
+#include "impl/YouDontKnowJack2011.h"
 #include "impl/YoshisIsland.h"
 
 static void dr_add(DrGuestList *list, DrGuest *guest)
@@ -72,6 +73,7 @@ void dr_create_guests(DrGuestList *list)
   dr_add(list, new MarioSuperstarBaseball());
   dr_add(list, new MarioTennis());
   dr_add(list, new MaryKateAndAshleySweet16LicensedToDrive());
+  //dr_add(list, new Monkey)
 
   dr_add(list, new PokemonStadium());
   dr_add(list, new PokemonStadium2());
@@ -83,6 +85,8 @@ void dr_create_guests(DrGuestList *list)
   dr_add(list, new SuperMarioBros3());
 
   dr_add(list, new WiiParty());
+
+  dr_add(list, new YouDontKnowJack2011());
 
   dr_add(list, new YoshisIsland());
 }
