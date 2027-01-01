@@ -24,6 +24,7 @@ DEFINES += QRETRO_INTERNAL
 CONFIG += QRETRO_CONFIG_NO_GAMEPAD
 CONFIG += QRETRO_CONFIG_NO_LOCATION
 CONFIG += QRETRO_CONFIG_NO_MIDI
+CONFIG += QRETRO_CONFIG_NO_VULKAN
 CONFIG += QRETRO_CONFIG_NO_SENSORS
 CONFIG += QRETRO_CONFIG_NO_SYSTEMINFO
 include(QRetro/QRetro.pri)
@@ -31,6 +32,8 @@ include(QRetro/QRetro.pri)
 # Mario Party 64 unpacker/repacker
 INCLUDEPATH += $$PWD/partystuffer/include
 SOURCES += \
+    guests/impl/YouDontKnowJack2011.cpp \
+    guests/impl/YouDontKnowJackMock2.cpp \
     partystuffer/src/audio.c \
     partystuffer/src/character_name.c \
     partystuffer/src/codec.c \
@@ -39,7 +42,11 @@ SOURCES += \
     partystuffer/src/runtime.c \
     partystuffer/src/util.c
 HEADERS += \
-    partystuffer/include/partystuffer.h
+    guests/DrGuestPSX.h \
+    guests/impl/YouDontKnowJack2011.h \
+    guests/impl/YouDontKnowJackMock2.h \
+    partystuffer/include/partystuffer.h \
+    retro/DrRetroPSX.h
 
 # Classics Live memory search + inspector, without the CL web service
 DEFINES += CL_HAVE_NETWORK=0 CL_HAVE_EDITOR=1

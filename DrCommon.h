@@ -4,7 +4,7 @@
 #include <QFile>
 #include <QString>
 
-static const char *const DERAILLEUR_DATE_STRING = "December 13, 2026";
+static const char *const DERAILLEUR_DATE_STRING = "December 31, 2026";
 static const char *const DERAILLEUR_RELEASE_STRING = "r16";
 
 #define DR_CONTROL_PORT_P1 0
@@ -185,6 +185,9 @@ typedef enum
   /// Genesis Plus GX, Sega SG-1000, Master System, Mega Drive/Genesis, Sega/Mega CD emulator
   DR_CORE_GENESISPLUSGX,
 
+  /// Beetle PSX HW, Sony Playstation emulator
+  DR_CORE_BEETLEPSXHW,
+
   /// melonDS DS, Nintendo DS emulator
   DR_CORE_MELONDSDS,
 
@@ -210,6 +213,8 @@ static inline const char *dr_core_name(dr_core core)
     return "Snes9x";
   case DR_CORE_GENESISPLUSGX:
     return "Genesis Plus GX";
+  case DR_CORE_BEETLEPSXHW:
+    return "Beetle PSX HW";
   case DR_CORE_MELONDSDS:
     return "melonDS DS";
   default:
@@ -333,6 +338,7 @@ typedef enum
   DR_GUEST_MARIOSUPERSTARBASEBALL,
   DR_GUEST_CONKERSBADFURDAY,
   DR_GUEST_IMAGINEPARTYBABYZ,
+  DR_GUEST_YOUDONTKNOWJACKMOCK2,
   DR_GUEST_YOUDONTKNOWJACK2011,
   DR_GUEST_MONKEYMISCHIEFPARTYTIME,
 

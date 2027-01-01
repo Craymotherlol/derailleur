@@ -1,5 +1,4 @@
 #include "YouDontKnowJack2011.h"
-#include "DrPaths.h"
 
 /* Don't rename it to just "You Don't Know Jack" the series had a begin from 1995, where it was also named like that  */
 
@@ -7,8 +6,9 @@
  * two layers of abstraction with adobe flash and it being a webapp. */
 
 
+// string scores
 static const dr_value_t YDKJ2011_SCORES[4] = {
-  { 0x9025BA68, DR_VALUE_TYPE_POINTER, 4, { 0xFBC, 0xF10, 0xFFC, 0x7 } }
+  { 0x91E95C66, DR_VALUE_TYPE_POINTER, 4, { 0xFC1, 0xE60, 0xFDC, 0xECC } }
 };
 
 /* Episode 1 to 73 is actually 534 to 606 for some reason */
@@ -26,10 +26,8 @@ static const dr_mp_minigame_t YDKJ2011_MINIGAMES[] =
 
 
 YouDontKnowJack2011::YouDontKnowJack2011(QObject *parent)
-  : DrGuestWii("wii-ydkj", (DrPaths::instance().romsDirectory() + "/You Don't Know Jack (USA)").toStdString(), parent)
+  : DrGuestWii("wii-ydkj2011", rom(), parent)
 {
-  m_retro->init(coreId(), rom());
-
 }
 
 

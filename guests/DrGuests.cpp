@@ -34,6 +34,7 @@
 #include "impl/WiiParty.h"
 #include "impl/DonkeyKong64.h"
 #include "impl/DrRobotniksMeanBeanMachine.h"
+#include "impl/YouDontKnowJackMock2.h"
 #include "impl/YouDontKnowJack2011.h"
 #include "impl/YoshisIsland.h"
 
@@ -92,6 +93,7 @@ void dr_create_guests(DrGuestList *list)
 
   dr_add(list, new WiiParty());
 
+  dr_add(list, new YouDontKnowJackMock2());
   dr_add(list, new YouDontKnowJack2011());
 
   dr_add(list, new YoshisIsland());
